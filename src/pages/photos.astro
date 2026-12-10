@@ -4,11 +4,26 @@ import Section from '@/components/Section.astro';
 import PhotoGallery from '@/components/PhotoGallery.astro';
 import PhotoSlides from '@/components/PhotoSlides.astro';
 import PhotoDialog from '@/components/PhotoDialog.astro';
+
+const gallerySections = [
+  { category: 'gettingReady', id: 'getting-ready', title: 'Getting Ready' },
+  { category: 'firstLook', id: 'first-look', title: 'First Look' },
+  { category: 'ceremony', id: 'ceremony', title: 'Ceremony' },
+  { category: 'cocktailHour', id: 'cocktail-hour', title: 'Cocktail Hour' },
+  { category: 'reception', id: 'reception', title: 'Reception' },
+  { category: 'afterParty', id: 'after-party', title: 'After Party' },
+];
 ---
 
 <MainLayout>
-  <Section id="gallery" title="Wedding Photos" class="wide">
-    <PhotoGallery category="wedding" />
+  {
+    gallerySections.map(({ category, id, title }) => (
+      <Section {id} {title} class="wide">
+        <PhotoGallery {category} />
+      </Section>
+    ))
+  }
+  <Section id="photo-booth" title="Photo Booth" class="wide">
     <PhotoSlides category="booth" />
   </Section>
 </MainLayout>

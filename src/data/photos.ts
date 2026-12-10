@@ -7,9 +7,14 @@ export interface PhotoItem {
 }
 
 export const photoCollections = {
-  engaged: import.meta.glob<{ default: ImageMetadata }>('/src/assets/engaged/*'),
-  wedding: import.meta.glob<{ default: ImageMetadata }>('/src/assets/wedding/*'),
-  booth: import.meta.glob<{ default: ImageMetadata }>('/src/assets/booth/*'),
+  engaged: import.meta.glob<{ default: ImageMetadata }>('@/assets/engaged/*'),
+  booth: import.meta.glob<{ default: ImageMetadata }>('@/assets/booth/*'),
+  gettingReady: import.meta.glob<{ default: ImageMetadata }>('@/assets/getting-ready/*'),
+  firstLook: import.meta.glob<{ default: ImageMetadata }>('@/assets/first-look/*'),
+  ceremony: import.meta.glob<{ default: ImageMetadata }>('@/assets/ceremony/*'),
+  cocktailHour: import.meta.glob<{ default: ImageMetadata }>('@/assets/cocktail-hour/*'),
+  reception: import.meta.glob<{ default: ImageMetadata }>('@/assets/reception/*'),
+  afterParty: import.meta.glob<{ default: ImageMetadata }>('@/assets/after-party/*'),
 };
 
 export const footerPhotos: PhotoItem[] = [

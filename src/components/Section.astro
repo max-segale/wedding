@@ -7,9 +7,6 @@ const Heading = primary ? 'h1' : 'h2';
   <div class="container">
     {title && (<Heading class="title">{title}</Heading>)}
     <slot />
-    {id !== 'welcome' && (
-      <hr />
-    )}
   </div>
   {id === 'welcome' && (
     <div class="background"></div>
@@ -54,12 +51,6 @@ const Heading = primary ? 'h1' : 'h2';
     &:first-of-type {
       padding-top: var(--scroll-offset);
     }
-
-    &:last-of-type {
-      hr {
-        display: none;
-      }
-    }
   }
 
   .container {
@@ -73,14 +64,6 @@ const Heading = primary ? 'h1' : 'h2';
     margin-bottom: 1rem;
     border-bottom: .1rem solid rgb(0 0 0 / 0.2);
     padding-bottom: .25rem;
-  }
-
-  hr {
-    width: 50%;
-    height: 0;
-    margin: 4rem auto 0;
-    border: 0;
-    border-top: .1rem solid rgb(0 0 0 / .1);
   }
 
   .background {

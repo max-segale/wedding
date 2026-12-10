@@ -5,7 +5,7 @@ const Element = href ? 'a' : 'button';
 
 <Element class:list={['btn', className]} {href} {target} type={href ? null : type} aria-label={label} aria-controls={controls} aria-expanded={expanded} {disabled}>
   {iconClass && (
-    <span class:list={['icon', iconClass]}>
+    <span class:list={['icon', iconClass]} aria-hidden="true">
       <span class="line top"></span>
       {['nav', 'play'].includes(iconClass) && (<span class="line middle"></span>)}
       <span class="line bottom"></span>

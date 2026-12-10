@@ -4,7 +4,7 @@ import PhotoThumbnail from '@/components/PhotoThumbnail.astro';
 import { photoCollections } from '@/data/photos';
 
 const { category } = Astro.props;
-const imageImports = photoCollections[category as keyof typeof photoCollections];
+const imageImports = photoCollections[category as keyof typeof photoCollections] || {};
 const images = await Promise.all(
   Object.values(imageImports).map(importFn => importFn().then(module => module.default))
 );
@@ -35,7 +35,7 @@ const images = await Promise.all(
     }
 
     @media (--desktop) {
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(8, 1fr);
     }
   }
 
