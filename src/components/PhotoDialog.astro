@@ -123,12 +123,13 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
   const btnClose = photoDialog.querySelector('button.close-photo') as HTMLButtonElement;
   const btnPrev = photoDialog.querySelector('button.prev-photo') as HTMLButtonElement;
   const btnNext = photoDialog.querySelector('button.next-photo') as HTMLButtonElement;
-  const photoGallery = document.querySelector('.photo-gallery') as HTMLElement;
-  const photoLinks = photoGallery.querySelectorAll<HTMLAnchorElement>('a');
+  const photoDialogItems = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.photo-dialog-item')
+  );
   let itemIndex = -1;
 
   const showPhoto = () => {
-    const { href, dataset } = photoLinks[itemIndex];
+    const { href, dataset } = photoDialogItems[itemIndex];
     if (dialogImage.src === href) return;
     dialogView.classList.remove('is-loaded');
     requestAnimationFrame(() => {
@@ -152,12 +153,12 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
   };
 
   const nextItem = () => {
-    itemIndex = (itemIndex + 1) % photoLinks.length;
+    itemIndex = (itemIndex + 1) % photoDialogItems.length;
     showPhoto();
   };
 
   const prevItem = () => {
-    itemIndex = (itemIndex - 1 + photoLinks.length) % photoLinks.length;
+    itemIndex = (itemIndex - 1 + photoDialogItems.length) % photoDialogItems.length;
     showPhoto();
   };
 
@@ -187,12 +188,13 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
     }
   });
 
-  photoGallery.addEventListener('click', (event: MouseEvent) => {
-    event.preventDefault();
+  document.addEventListener('click', (event: MouseEvent) => {
     const target = event.target as HTMLElement;
-    const item = target?.closest('a') as HTMLElement;
+    const item = target?.closest<HTMLAnchorElement>('.photo-dialog-item');
     if (!item) return;
-    itemIndex = Number(item.dataset.index || 0);
+    event.preventDefault();
+    itemIndex = photoDialogItems.indexOf(item);
+    if (itemIndex === -1) return;
     selectPhoto();
   });
 </script>

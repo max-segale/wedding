@@ -1,22 +1,24 @@
 ---
-
 import PhotoThumbnail from '@/components/PhotoThumbnail.astro';
-import { photoCollections } from '@/data/photos';
+import type { PhotoImport } from '@/data/photos';
 
-const { category } = Astro.props;
-const imageImports = photoCollections[category as keyof typeof photoCollections] || {};
+interface Props {
+  photoImports?: Record<string, () => Promise<PhotoImport>>;
+}
+
+const { photoImports = {} } = Astro.props;
 const images = await Promise.all(
-  Object.values(imageImports).map(importFn => importFn().then(module => module.default))
+  Object.values(photoImports).map(importFn => importFn().then(module => module.default))
 );
 ---
 
 <div class="photo-gallery">
   {
-    images.map((image, index) => {
+    images.map(image => {
       const size = image.width < image.height ? 'tall' : 'wide';
       return (
         <div class:list={['gallery-item', size]}>
-          <PhotoThumbnail src={image} galleryIndex={index} {size} />
+          <PhotoThumbnail src={image} {size} />
         </div>
       )
     })
@@ -26,12 +28,12 @@ const images = await Promise.all(
 <style>
   .photo-gallery  {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     grid-auto-flow: dense;
     gap: .5rem;
 
     @media (--tablet) {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(6, 1fr);
     }
 
     @media (--desktop) {

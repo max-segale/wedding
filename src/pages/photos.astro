@@ -4,27 +4,52 @@ import Section from '@/components/Section.astro';
 import PhotoGallery from '@/components/PhotoGallery.astro';
 import PhotoSlides from '@/components/PhotoSlides.astro';
 import PhotoDialog from '@/components/PhotoDialog.astro';
+import { photoCollections } from '@/data/photos';
 
 const gallerySections = [
-  { category: 'gettingReady', id: 'getting-ready', title: 'Getting Ready' },
-  { category: 'firstLook', id: 'first-look', title: 'First Look' },
-  { category: 'ceremony', id: 'ceremony', title: 'Ceremony' },
-  { category: 'cocktailHour', id: 'cocktail-hour', title: 'Cocktail Hour' },
-  { category: 'reception', id: 'reception', title: 'Reception' },
-  { category: 'afterParty', id: 'after-party', title: 'After Party' },
+  {
+    id: 'getting-ready',
+    title: 'Getting Ready',
+    photoImports: photoCollections.gettingReady,
+  },
+  {
+    id: 'first-look',
+    title: 'First Look',
+    photoImports: photoCollections.firstLook,
+  },
+  {
+    id: 'ceremony',
+    title: 'Ceremony',
+    photoImports: photoCollections.ceremony,
+  },
+  {
+    id: 'cocktail-hour',
+    title: 'Cocktail Hour',
+    photoImports: photoCollections.cocktailHour,
+  },
+  {
+    id: 'reception',
+    title: 'Reception',
+    photoImports: photoCollections.reception,
+  },
+  {
+    id: 'after-party',
+    title: 'After Party',
+    photoImports: photoCollections.afterParty,
+  },
 ];
 ---
 
 <MainLayout>
   {
-    gallerySections.map(({ category, id, title }) => (
+    gallerySections.map(({ id, title, photoImports }) => (
       <Section {id} {title} class="wide">
-        <PhotoGallery {category} />
+        <PhotoGallery {photoImports} />
       </Section>
     ))
   }
   <Section id="photo-booth" title="Photo Booth" class="wide">
-    <PhotoSlides category="booth" />
+    <PhotoSlides photoImports={photoCollections.booth} />
   </Section>
 </MainLayout>
 <PhotoDialog />
