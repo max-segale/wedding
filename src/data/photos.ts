@@ -7,8 +7,10 @@ export interface PhotoItem {
 }
 
 export interface PhotoImport {
-  default: import('astro').ImageMetadata;
+  default: ImageMetadata;
 }
+
+export type PhotoImports = Record<string, () => Promise<PhotoImport>>;
 
 export const photoCollections = {
   engaged: import.meta.glob<PhotoImport>('@/assets/engaged/*'),

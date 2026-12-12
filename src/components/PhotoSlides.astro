@@ -2,10 +2,10 @@
 import { Image } from 'astro:assets';
 import Button from '@/components/Button.astro';
 import LoadingSpinner from '@/components/LoadingSpinner.astro';
-import type { PhotoImport } from '@/data/photos';
+import type { PhotoImports } from '@/data/photos';
 
 interface Props {
-  photoImports?: Record<string, () => Promise<PhotoImport>>;
+  photoImports?: PhotoImports;
 }
 
 const { photoImports = {} } = Astro.props;

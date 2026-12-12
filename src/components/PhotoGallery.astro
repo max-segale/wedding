@@ -1,9 +1,9 @@
 ---
 import PhotoThumbnail from '@/components/PhotoThumbnail.astro';
-import type { PhotoImport } from '@/data/photos';
+import type { PhotoImports } from '@/data/photos';
 
 interface Props {
-  photoImports?: Record<string, () => Promise<PhotoImport>>;
+  photoImports?: PhotoImports;
 }
 
 const { photoImports = {} } = Astro.props;
