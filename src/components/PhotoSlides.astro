@@ -17,32 +17,29 @@ const images = await Promise.all(
 ---
 
 <photo-slideshow>
-  <div class="photos">
+  <div class="photo-view" data-photo-view>
     <LoadingSpinner />
     {
       images.map(image => (
-        <div class="slide" aria-hidden="true">
+        <div class="photo-slide" aria-hidden="true" data-photo-slide>
           <Image
             src={image}
             alt=""
             widths={[408, 768, 816, 1536]}
             sizes="(max-width: 800px) calc(100vw - 2rem), 768px"
             fetchpriority="low"
+            data-slide-img
           />
         </div>
       ))
     }
   </div>
-  <div class="controls">
+  <div class="slide-controls">
     <div class="play-btn">
-      <Button class="play-slide" iconClass="play" label="Play photos" disabled />
+      <Button iconClass="play" label="Play photos" disabled data-action="play" />
     </div>
-    <div class="prev-btn">
-      <Button class="prev-slide" iconClass="prev" label="Previous photo" disabled />
-    </div>
-    <div class="next-btn">
-      <Button class="next-slide" iconClass="next" label="Next photo" disabled />
-    </div>
+    <Button iconClass="prev" label="Previous photo" disabled data-action="prev" />
+    <Button iconClass="next" label="Next photo" disabled data-action="next" />
   </div>
 </photo-slideshow>
 
@@ -53,7 +50,7 @@ const images = await Promise.all(
     margin: 0 auto;
   }
 
-  .photos {
+  .photo-view {
     display: grid;
     position: relative;
     width: 100%;
@@ -65,7 +62,7 @@ const images = await Promise.all(
     }
   }
 
-  .slide {
+  .photo-slide {
     position: relative;
     grid-row: 1;
     grid-column: 1;
@@ -86,7 +83,7 @@ const images = await Promise.all(
     height: auto;
   }
 
-  .controls {
+  .slide-controls {
     display: flex;
     flex-flow: row nowrap;
     align-items: flex-start;
@@ -106,7 +103,10 @@ const images = await Promise.all(
     slideDuation: number = 500;
     slideInterval: number | null = null;
     slides: HTMLElement[] = [];
-    playBtn: HTMLButtonElement | null = null;
+    photoView: HTMLElement | null = null;
+    btnPlay: HTMLButtonElement | null = null;
+    btnPrev: HTMLButtonElement | null = null;
+    btnNext: HTMLButtonElement | null = null;
     connectionController: AbortController | null = null;
     visibilityObserver: IntersectionObserver | null = null;
     loggedImageFailures = new WeakSet<HTMLImageElement>();
@@ -123,14 +123,21 @@ const images = await Promise.all(
       nextSlide.setAttribute('aria-hidden', 'false');
     }
 
+    nextSlide = () => {
+      this.showSlide((this.activeIndex + 1) % this.slides.length);
+    }
+
+    prevSlide = () => {
+      this.showSlide((this.activeIndex - 1 + this.slides.length) % this.slides.length);
+    }
+
     startPlayback = () => {
       if (this.slideInterval) return;
-      this.querySelector('.photos')?.classList.add('is-ready');
-      this.slideInterval = window.setInterval(() => {
-        this.showSlide((this.activeIndex + 1) % this.slides.length);
-      }, this.slideDuation);
-      this.playBtn?.classList.add('playing');
-      this.playBtn?.setAttribute('aria-label', 'Pause photos');
+      this.photoView?.classList.add('is-ready');
+      this.nextSlide();
+      this.slideInterval = window.setInterval(this.nextSlide, this.slideDuation);
+      this.btnPlay?.classList.add('playing');
+      this.btnPlay?.setAttribute('aria-label', 'Pause photos');
     }
 
     stopPlayback = () => {
@@ -138,39 +145,17 @@ const images = await Promise.all(
 
       window.clearInterval(this.slideInterval);
       this.slideInterval = null;
-      this.playBtn?.classList.remove('playing');
-      this.playBtn?.setAttribute('aria-label', 'Play photos');
+      this.btnPlay?.classList.remove('playing');
+      this.btnPlay?.setAttribute('aria-label', 'Play photos');
     }
 
-    connectedCallback() {
-      this.connectionController?.abort();
-      this.visibilityObserver?.disconnect();
-      const controller = new AbortController();
-      this.connectionController = controller;
-
-      const photos = this.querySelector<HTMLElement>('.photos');
-      let isVisible = false;
-      let imagesLoaded = false;
-      const maybeStartPlayback = () => {
-        if (!isVisible || !imagesLoaded || !this.isConnected || this.connectionController !== controller) return;
-        this.visibilityObserver?.disconnect();
-        this.visibilityObserver = null;
-        this.startPlayback();
-      };
-      this.visibilityObserver = new IntersectionObserver(entries => {
-        if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;
-        isVisible = true;
-        maybeStartPlayback();
-      }, { threshold: 0.5 });
-      if (photos) this.visibilityObserver.observe(photos);
-
-      const allSlides = [...this.querySelectorAll<HTMLElement>('.slide')];
-      this.slides = allSlides;
-      this.playBtn = this.querySelector('button.play-slide');
-      const images = this.querySelectorAll<HTMLImageElement>('.slide img');
-      const prevButton = this.querySelector<HTMLButtonElement>('button.prev-slide');
-      const nextButton = this.querySelector<HTMLButtonElement>('button.next-slide');
-      const imageLoads = [...images].map(image => {
+    loadSlides = async (
+      images: HTMLImageElement[],
+      allSlides: HTMLElement[],
+      controller: AbortController,
+      onLoaded: () => void
+    ) => {
+      const imageLoads = images.map(image => {
         if (image.complete) {
           return Promise.resolve(image.naturalWidth > 0);
         }
@@ -184,39 +169,72 @@ const images = await Promise.all(
         });
       });
 
-      Promise.all(imageLoads).then(results => {
-        if (!this.isConnected || this.connectionController !== controller) return;
+      const results = await Promise.all(imageLoads);
+      if (!this.isConnected || this.connectionController !== controller) return;
 
-        const loadedSlides: HTMLElement[] = [];
-        results.forEach((loaded, index) => {
-          const image = images[index];
-          const slide = allSlides[index];
-          if (loaded) {
-            loadedSlides.push(slide);
-            return;
-          }
-
-          if (!this.loggedImageFailures.has(image)) {
-            console.error('Load Error', image.currentSrc || image.src);
-            this.loggedImageFailures.add(image);
-          }
-        });
-
-        this.slides = loadedSlides;
-        if (this.slides.length === 0) {
-          this.visibilityObserver?.disconnect();
-          this.visibilityObserver = null;
+      const loadedSlides: HTMLElement[] = [];
+      results.forEach((loaded, index) => {
+        const image = images[index];
+        const slide = allSlides[index];
+        if (loaded) {
+          loadedSlides.push(slide);
           return;
         }
-        this.showSlide(0);
-        imagesLoaded = true;
-        maybeStartPlayback();
-        if (this.playBtn) this.playBtn.disabled = false;
-        if (prevButton) prevButton.disabled = false;
-        if (nextButton) nextButton.disabled = false;
+
+        if (!this.loggedImageFailures.has(image)) {
+          console.error('Load Error', image.currentSrc || image.src);
+          this.loggedImageFailures.add(image);
+        }
       });
 
-      this.playBtn?.addEventListener('click', () => {
+      this.slides = loadedSlides;
+      if (this.slides.length === 0) {
+        this.visibilityObserver?.disconnect();
+        this.visibilityObserver = null;
+        return;
+      }
+      this.showSlide(0);
+      onLoaded();
+      if (this.btnPlay) this.btnPlay.disabled = false;
+      if (this.btnPrev) this.btnPrev.disabled = false;
+      if (this.btnNext) this.btnNext.disabled = false;
+    }
+
+    connectedCallback() {
+      this.connectionController?.abort();
+      this.visibilityObserver?.disconnect();
+      const controller = new AbortController();
+      this.connectionController = controller;
+
+      this.photoView = this.querySelector<HTMLElement>('[data-photo-view]');
+      let isVisible = false;
+      let imagesLoaded = false;
+      const maybeStartPlayback = () => {
+        if (!isVisible || !imagesLoaded || !this.isConnected || this.connectionController !== controller) return;
+        this.visibilityObserver?.disconnect();
+        this.visibilityObserver = null;
+        this.startPlayback();
+      };
+      this.visibilityObserver = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;
+        isVisible = true;
+        maybeStartPlayback();
+      }, { threshold: 0.5 });
+      if (this.photoView) this.visibilityObserver.observe(this.photoView);
+
+      const allSlides = [...this.querySelectorAll<HTMLElement>('[data-photo-slide]')];
+      this.slides = allSlides;
+      this.btnPlay = this.querySelector('[data-action="play"]');
+      this.btnPrev = this.querySelector('[data-action="prev"]');
+      this.btnNext = this.querySelector('[data-action="next"]');
+      const images = [...this.querySelectorAll<HTMLImageElement>('[data-slide-img]')];
+
+      void this.loadSlides(images, allSlides, controller, () => {
+        imagesLoaded = true;
+        maybeStartPlayback();
+      });
+
+      this.btnPlay?.addEventListener('click', () => {
         if (this.slideInterval) {
           this.stopPlayback();
           return;
@@ -224,14 +242,14 @@ const images = await Promise.all(
         this.startPlayback();
       }, { signal: controller.signal });
 
-      prevButton?.addEventListener('click', () => {
+      this.btnPrev?.addEventListener('click', () => {
         this.stopPlayback();
-        this.showSlide((this.activeIndex - 1 + this.slides.length) % this.slides.length);
+        this.prevSlide();
       }, { signal: controller.signal });
 
-      nextButton?.addEventListener('click', () => {
+      this.btnNext?.addEventListener('click', () => {
         this.stopPlayback();
-        this.showSlide((this.activeIndex + 1) % this.slides.length);
+        this.nextSlide();
       }, { signal: controller.signal });
     }
 

@@ -14,13 +14,13 @@ const fullImage = await getImage({
 ---
 
 <a
-  class="photo-dialog-item"
   href={fullImage.src}
   target="_blank"
   role="button"
   data-srcset={fullImage.srcSet.attribute}
   data-sizes="100vw"
   aria-label="View photo"
+  data-photo-dialog-item
 >
   <Image
     class="thumb"

@@ -3,18 +3,19 @@ import Button from '@/components/Button.astro';
 import LoadingSpinner from '@/components/LoadingSpinner.astro';
 ---
 
-<dialog class="photo-dialog">
+<dialog data-photo-dialog>
   <div class="dialog-content">
-    <div class="dialog-view">
+    <div class="dialog-view" data-photo-view>
       <LoadingSpinner />
-      <img class="dialog-image" src="data:," alt="" />
+      <img class="dialog-image" src="data:," alt="" data-photo-img />
     </div>
-    <div class="controls">
-      <div class="close-btn">
-        <Button class="close-photo light" iconClass="close" label="Close image" />
+    <div class="dialog-controls">
+      <Button class="light" iconClass="close" label="Close image" data-action="close" />
+      <div class="play-btn">
+        <Button class="light" iconClass="play" label="Play slideshow" data-action="play" />
       </div>
-      <Button class="prev-photo light" iconClass="prev" label="Previous image" />
-      <Button class="next-photo light" iconClass="next" label="Next image" />
+      <Button class="light" iconClass="prev" label="Previous image" data-action="prev" />
+      <Button class="light" iconClass="next" label="Next image" data-action="next" />
     </div>
   </div>
 </dialog>
@@ -93,7 +94,7 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
     }
   }
 
-  .controls {
+  .dialog-controls {
     display: flex;
     flex-flow: row nowrap;
     align-items: center;
@@ -107,35 +108,36 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
     }
   }
 
-  .close-btn {
-    margin: 0 auto 0 0;
+  .play-btn {
+    margin: 0 auto;
     @media (--landscape) {
-      margin: 0 0 auto;
+      margin: auto 0;
     }
   }
-
 </style>
 
 <script>
-  const photoDialog = document.querySelector('.photo-dialog') as HTMLDialogElement;
-  const dialogView = photoDialog.querySelector('.dialog-view') as HTMLElement;
-  const dialogImage = photoDialog.querySelector('.dialog-image') as HTMLImageElement;
-  const btnClose = photoDialog.querySelector('button.close-photo') as HTMLButtonElement;
-  const btnPrev = photoDialog.querySelector('button.prev-photo') as HTMLButtonElement;
-  const btnNext = photoDialog.querySelector('button.next-photo') as HTMLButtonElement;
+  const photoDialog = document.querySelector('[data-photo-dialog]') as HTMLDialogElement;
+  const photoView = photoDialog.querySelector('[data-photo-view]') as HTMLElement;
+  const photoImg = photoDialog.querySelector('[data-photo-img]') as HTMLImageElement;
+  const btnClose = photoDialog.querySelector('[data-action="close"]') as HTMLButtonElement;
+  const btnPlay = photoDialog.querySelector('[data-action="play"]') as HTMLButtonElement;
+  const btnPrev = photoDialog.querySelector('[data-action="prev"]') as HTMLButtonElement;
+  const btnNext = photoDialog.querySelector('[data-action="next"]') as HTMLButtonElement;
   const photoDialogItems = Array.from(
-    document.querySelectorAll<HTMLAnchorElement>('.photo-dialog-item')
+    document.querySelectorAll<HTMLAnchorElement>('[data-photo-dialog-item]')
   );
   let itemIndex = -1;
+  let playbackInterval: number | null = null;
 
   const showPhoto = () => {
     const { href, dataset } = photoDialogItems[itemIndex];
-    if (dialogImage.src === href) return;
-    dialogView.classList.remove('is-loaded');
+    if (photoImg.src === href) return;
+    photoView.classList.remove('is-loaded');
     requestAnimationFrame(() => {
-      dialogImage.sizes = dataset.sizes || '';
-      dialogImage.srcset = dataset.srcset || '';
-      dialogImage.src = href || '';
+      photoImg.sizes = dataset.sizes || '';
+      photoImg.srcset = dataset.srcset || '';
+      photoImg.src = href || '';
     });
   }
 
@@ -152,6 +154,22 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
     photoDialog.close();
   };
 
+  const stopPlayback = () => {
+    if (playbackInterval === null) return;
+    window.clearInterval(playbackInterval);
+    playbackInterval = null;
+    btnPlay.classList.remove('playing');
+    btnPlay.setAttribute('aria-label', 'Play slideshow');
+  };
+
+  const startPlayback = () => {
+    if (playbackInterval !== null) return;
+    nextItem();
+    playbackInterval = window.setInterval(nextItem, 3000);
+    btnPlay.classList.add('playing');
+    btnPlay.setAttribute('aria-label', 'Pause slideshow');
+  };
+
   const nextItem = () => {
     itemIndex = (itemIndex + 1) % photoDialogItems.length;
     showPhoto();
@@ -162,24 +180,46 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
     showPhoto();
   };
 
-  dialogImage.addEventListener('load', () => {
-    dialogView.classList.add('is-loaded');
+  photoImg.addEventListener('load', () => {
+    photoView.classList.add('is-loaded');
   });
 
-  dialogImage.addEventListener('error', () => {
+  photoImg.addEventListener('error', () => {
     nextItem();
   });
 
   btnClose.addEventListener('click', closePhoto);
 
-  btnNext.addEventListener('click', nextItem);
+  btnPlay.addEventListener('click', () => {
+    if (playbackInterval !== null) {
+      stopPlayback();
+      return;
+    }
+    startPlayback();
+  });
 
-  btnPrev.addEventListener('click', prevItem);
+  btnNext.addEventListener('click', () => {
+    stopPlayback();
+    nextItem();
+  });
+
+  btnPrev.addEventListener('click', () => {
+    stopPlayback();
+    prevItem();
+  });
 
   photoDialog.addEventListener('keydown', ({ key }: KeyboardEvent) => {
-    if (key === 'ArrowRight') nextItem();
-    if (key === 'ArrowLeft') prevItem();
+    if (key === 'ArrowRight') {
+      stopPlayback();
+      nextItem();
+    }
+    if (key === 'ArrowLeft') {
+      stopPlayback();
+      prevItem();
+    }
   });
+
+  photoDialog.addEventListener('close', stopPlayback);
 
   photoDialog.addEventListener('click', ({ target }: MouseEvent) => {
     const element = target as HTMLElement;
@@ -190,7 +230,7 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
 
   document.addEventListener('click', (event: MouseEvent) => {
     const target = event.target as HTMLElement;
-    const item = target?.closest<HTMLAnchorElement>('.photo-dialog-item');
+    const item = target?.closest<HTMLAnchorElement>('[data-photo-dialog-item]');
     if (!item) return;
     event.preventDefault();
     itemIndex = photoDialogItems.indexOf(item);

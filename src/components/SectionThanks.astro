@@ -4,6 +4,7 @@ import Section from '@/components/Section.astro';
 import Button from '@/components/Button.astro';
 import PhotoSlides from '@/components/PhotoSlides.astro';
 import groupPhoto from '@/assets/group-stairs.jpg';
+import { photoCollections } from '@/data/photos';
 ---
 
 <Section id="thanks" title="Thank You">
@@ -14,7 +15,7 @@ import groupPhoto from '@/assets/group-stairs.jpg';
   <div class="photo">
     <Image class="image" src={groupPhoto} alt="Group" />
   </div>
-  <PhotoSlides category="booth" />
+  <PhotoSlides photoImports={photoCollections.booth} />
 </Section>
 
 <style>

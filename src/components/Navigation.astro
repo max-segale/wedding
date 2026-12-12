@@ -7,17 +7,28 @@ const navId = isMain ? 'header-nav' : 'footer-nav';
 const navLabel = `${isMain ? 'Main' : 'Footer'} navigation`;
 ---
 
-<nav id={navId} class:list={[{ header: isMain }]} aria-label={navLabel}>
+<nav
+  id={navId}
+  class:list={[{ header: isMain }]}
+  aria-label={navLabel}
+  data-nav-menu={isMain ? true : null}
+  >
   {isMain && (
     <div class="menu-btn">
-      <Button class="nav" iconClass="nav" label="Toggle navigation menu" controls={navId} expanded="false" />
+      <Button
+        iconClass="nav"
+        label="Toggle navigation menu"
+        controls={navId}
+        expanded="false"
+        data-action="nav"
+      />
     </div>
   )}
   <div class="menu">
     <ul>
       {navItems.map(({ name, link, external }: NavItem) => (
         <li>
-          <a class="nav-link" href={link} target={external ? '_blank' : null}>{name}</a>
+          <a href={link} target={external ? '_blank' : null} data-nav-link>{name}</a>
         </li>
       ))}
     </ul>
@@ -112,18 +123,18 @@ const navLabel = `${isMain ? 'Main' : 'Footer'} navigation`;
 </style>
 
 <script>
-  const menuNav = document.querySelector('nav.header');
-  const menuBtn = menuNav?.querySelector('button.nav');
-  const navLinks = document.querySelectorAll('a.nav-link');
+  const navMenu = document.querySelector('[data-nav-menu]');
+  const navLinks = document.querySelectorAll('[data-nav-link]');
+  const btnMenu = navMenu?.querySelector('[data-action="nav"]');
 
   const toggleNavMenu = (openMenu: boolean = false) => {
-    menuNav?.classList.toggle('open', openMenu);
-    menuBtn?.classList.toggle('open', openMenu);
-    menuBtn?.setAttribute('aria-expanded', openMenu ? 'true' : 'false');
+    navMenu?.classList.toggle('open', openMenu);
+    btnMenu?.classList.toggle('open', openMenu);
+    btnMenu?.setAttribute('aria-expanded', openMenu ? 'true' : 'false');
   }
 
-  menuBtn?.addEventListener('click', () => {
-    const isOpen = menuNav?.classList.contains('open');
+  btnMenu?.addEventListener('click', () => {
+    const isOpen = navMenu?.classList.contains('open');
     toggleNavMenu(!isOpen);
   });
 

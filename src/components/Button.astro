@@ -1,9 +1,9 @@
 ---
-const { class: className, type = 'button', href, target, iconClass, label, controls, expanded, disabled } = Astro.props;
+const { class: className, type = 'button', href, target, iconClass, label, controls, expanded, disabled, 'data-action': action } = Astro.props;
 const Element = href ? 'a' : 'button';
 ---
 
-<Element class:list={['btn', className]} {href} {target} type={href ? null : type} aria-label={label} aria-controls={controls} aria-expanded={expanded} {disabled}>
+<Element class:list={['btn', className]} {href} {target} type={href ? null : type} aria-label={label} aria-controls={controls} aria-expanded={expanded} {disabled} data-action={action}>
   {iconClass && (
     <span class:list={['icon', iconClass]} aria-hidden="true">
       <span class="line top"></span>
