@@ -16,7 +16,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const isLoginPage = url.pathname === '/login';
 
     if (!isLoginPage && !hasValidSession) {
-      return redirect('/login');
+      const next = `${url.pathname}${url.search}`;
+      return redirect(`/login?next=${encodeURIComponent(next)}`);
     }
   }
 
