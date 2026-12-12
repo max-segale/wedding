@@ -8,9 +8,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (!import.meta.env.DEV) {
     const token = cookies.get('auth_token')?.value;
     const password = env.SITE_PASSWORD;
-    const hasValidSession = token && password
-      ? await verifySession(token, password)
-      : false;
+    const hasValidSession = token && password ?
+      await verifySession(token, password)
+      :
+      false;
 
     const isLoginPage = url.pathname === '/login';
 

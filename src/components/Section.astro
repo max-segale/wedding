@@ -5,12 +5,14 @@ const Heading = primary ? 'h1' : 'h2';
 
 <section {id} class={className}>
   <div class="container">
-    {title && (<Heading class="title">{title}</Heading>)}
+    {title &&
+      <Heading class="title">{title}</Heading>
+    }
     <slot />
   </div>
-  {id === 'welcome' && (
+  {id === 'welcome' &&
     <div class="background"></div>
-  )}
+  }
 </section>
 
 <style>

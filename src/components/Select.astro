@@ -1,5 +1,11 @@
 ---
-const { class: className, name, options, label, placeholder } = Astro.props;
+const {
+  class: className,
+  name,
+  label,
+  placeholder,
+  options,
+} = Astro.props;
 ---
 
 <select class={className} {name} aria-label={label} >

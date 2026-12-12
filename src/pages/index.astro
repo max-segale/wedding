@@ -12,13 +12,13 @@ import { eventOver } from '@/data/status';
 
 <MainLayout>
   <SectionWelcome />
-  {eventOver ? (
+  {eventOver ?
     <SectionThanks />
-  ) : (
+    :
     <SectionVenue />
     <SectionSchedule />
     <SectionLodging />
     <SectionFaq />
     <SectionRsvp />
-  )}
+  }
 </MainLayout>

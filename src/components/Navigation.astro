@@ -13,7 +13,7 @@ const navLabel = `${isMain ? 'Main' : 'Footer'} navigation`;
   aria-label={navLabel}
   data-nav-menu={isMain ? true : null}
   >
-  {isMain && (
+  {isMain &&
     <div class="menu-btn">
       <Button
         iconClass="nav"
@@ -23,7 +23,7 @@ const navLabel = `${isMain ? 'Main' : 'Footer'} navigation`;
         data-action="nav"
       />
     </div>
-  )}
+  }
   <div class="menu">
     <ul>
       {navItems.map(({ name, link, external }: NavItem) => (

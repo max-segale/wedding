@@ -1,9 +1,23 @@
 ---
-const { class: className, label, type = 'text', required = false, showLabel, ...rest } = Astro.props;
+const {
+  class: className,
+  type = 'text',
+  required = false,
+  label,
+  showLabel,
+  ...rest
+ } = Astro.props;
 const Wrapper = showLabel ? 'label' : Fragment;
 ---
 
-<Wrapper>{showLabel && (<span>{label} {!required && (<em>Optional</em>)}</span>)}
+<Wrapper>
+  {showLabel &&
+    <span>{label}
+      {!required &&
+        <em>Optional</em>
+      }
+    </span>
+  }
   <input class={className} {type} {required} aria-label={!showLabel ? label : null} {...rest} />
 </Wrapper>
 

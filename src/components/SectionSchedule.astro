@@ -11,9 +11,13 @@ import { scheduleItems, type ScheduleItem } from '@/data/schedule';
         <h3 class="date">{day}</h3>
         {events.map(({ name, time, description, link }) => (
           <div class="event">
-            <h4><strong>{name}</strong>{time && (` at ${time}`)}</h4>
-            {description && (<p>{description}</p>)}
-            {link && (<p set:html={link}></p>)}
+            <h4><strong>{name}</strong>{time && ` at ${time}`}</h4>
+            {description &&
+              <p>{description}</p>
+            }
+            {link &&
+              <p set:html={link}></p>
+            }
           </div>
         ))}
       </div>

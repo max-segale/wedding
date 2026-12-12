@@ -2,9 +2,10 @@
 import { Image, getImage } from 'astro:assets';
 
 const { src, fullWidth = 1600, size = 'tall' } = Astro.props;
-const thumbSizes = size === 'wide' || size === 'large'
-  ? '(max-width: 31.999rem) calc(100vw - 32px), (max-width: 63.999rem) calc(50vw - 20px), calc(33.3333vw - 16px)'
-  : '(max-width: 31.999rem) calc(50vw - 20px), (max-width: 63.999rem) calc(25vw - 14px), calc(16.6667vw - 12px)';
+const thumbSizes = size === 'wide' || size === 'large' ?
+  '(max-width: 31.999rem) calc(100vw - 32px), (max-width: 63.999rem) calc(50vw - 20px), calc(33.3333vw - 16px)'
+  :
+  '(max-width: 31.999rem) calc(50vw - 20px), (max-width: 63.999rem) calc(25vw - 14px), calc(16.6667vw - 12px)';
 const fullImage = await getImage({
   src,
   width: fullWidth,

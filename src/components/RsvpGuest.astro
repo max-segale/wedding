@@ -12,11 +12,34 @@ const options = [
 ---
 
 <fieldset>
-  <legend>{label} {!primary && (<em>Optional</em>)}</legend>
+  <legend>{label}
+    {!primary &&
+      <em>Optional</em>
+    }
+  </legend>
   <div class="grid">
-    <Input class="input-item" name="names" label=`${label} Name` placeholder="First and Last Name" required={primary} pattern={primary && '\\S.*|.*\\S'} autocomplete={primary ? 'name' : 'off'} />
-    <Select class="input-item" name="meals" label=`${label} Meal` placeholder="Choose Meal" {options} />
-    <Input class="input-item" name="restrictions" label=`${label} Request` placeholder="Dietary restrictions" />
+    <Input
+      class="input-item"
+      name="names"
+      label=`${label} Name`
+      placeholder="First and Last Name"
+      required={primary}
+      pattern={primary && '\\S.*|.*\\S'}
+      autocomplete={primary ? 'name' : 'off'}
+    />
+    <Select
+      class="input-item"
+      name="meals"
+      label=`${label} Meal`
+      placeholder="Choose Meal"
+      {options}
+    />
+    <Input
+      class="input-item"
+      name="restrictions"
+      label=`${label} Request`
+      placeholder="Dietary restrictions"
+    />
   </div>
 </fieldset>
 

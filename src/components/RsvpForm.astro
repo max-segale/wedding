@@ -15,9 +15,24 @@ import Button from '@/components/Button.astro';
     <RsvpAttend positive />
     <RsvpAttend />
   </fieldset>
-  <Input class="input-item" name="contact" type="email" label="Contact Info" placeholder="Email address" showLabel />
-  <Checkbox class="full-width" name="preparty" label="I will also be attending the welcome party on Friday evening." />
-  <Checkbox class="full-width" name="paddle" label="I am interested in the lazy river paddle board party on Friday afternoon." />
+  <Input
+    class="input-item"
+    name="contact"
+    type="email"
+    label="Contact Info"
+    placeholder="Email address"
+    showLabel
+  />
+  <Checkbox
+    class="full-width"
+    name="preparty"
+    label="I will also be attending the welcome party on Friday evening."
+  />
+  <Checkbox
+    class="full-width"
+    name="paddle"
+    label="I am interested in the lazy river paddle board party on Friday afternoon."
+  />
   <Button class="large" type="submit">Submit Response</Button>
 </form>
 
@@ -50,9 +65,10 @@ import Button from '@/components/Button.astro';
       const index = Number(path[1]);
       const inputItems = form.elements.namedItem(name);
       if (!inputItems) return;
-      const errorInput = index > -1 && inputItems instanceof RadioNodeList
-        ? inputItems[index]
-        : inputItems;
+      const errorInput = index > -1 && inputItems instanceof RadioNodeList ?
+        inputItems[index]
+        :
+        inputItems;
       if (errorInput instanceof HTMLInputElement) {
         errorInput.setCustomValidity?.(message);
         errorInput.reportValidity?.();
