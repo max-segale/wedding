@@ -164,7 +164,6 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
 
   const startPlayback = () => {
     if (playbackInterval !== null) return;
-    nextItem();
     playbackInterval = window.setInterval(nextItem, 3000);
     btnPlay.classList.add('playing');
     btnPlay.setAttribute('aria-label', 'Pause slideshow');
@@ -195,6 +194,7 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
       stopPlayback();
       return;
     }
+    nextItem();
     startPlayback();
   });
 

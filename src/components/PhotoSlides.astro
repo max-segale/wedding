@@ -99,7 +99,7 @@ const images = await Promise.all(
 
 <script>
   class PhotoSlideshow extends HTMLElement {
-    activeIndex: number = 0;
+    activeIndex: number = -1;
     slideDuation: number = 500;
     slideInterval: number | null = null;
     slides: HTMLElement[] = [];
@@ -112,15 +112,13 @@ const images = await Promise.all(
     loggedImageFailures = new WeakSet<HTMLImageElement>();
 
     showSlide = (index: number) => {
-      if (this.activeIndex >= 0) {
-        const prevSlide = this.slides[this.activeIndex];
-        prevSlide.classList.remove('active');
-        prevSlide.setAttribute('aria-hidden', 'true');
-      }
+      const prevSlide = this.slides[this.activeIndex];
+      prevSlide?.classList.remove('active');
+      prevSlide?.setAttribute('aria-hidden', 'true');
       this.activeIndex = index;
       const nextSlide = this.slides[this.activeIndex];
-      nextSlide.classList.add('active');
-      nextSlide.setAttribute('aria-hidden', 'false');
+      nextSlide?.classList.add('active');
+      nextSlide?.setAttribute('aria-hidden', 'false');
     }
 
     nextSlide = () => {
@@ -134,7 +132,6 @@ const images = await Promise.all(
     startPlayback = () => {
       if (this.slideInterval) return;
       this.photoView?.classList.add('is-ready');
-      this.nextSlide();
       this.slideInterval = window.setInterval(this.nextSlide, this.slideDuation);
       this.btnPlay?.classList.add('playing');
       this.btnPlay?.setAttribute('aria-label', 'Pause photos');
@@ -142,7 +139,6 @@ const images = await Promise.all(
 
     stopPlayback = () => {
       if (!this.slideInterval) return;
-
       window.clearInterval(this.slideInterval);
       this.slideInterval = null;
       this.btnPlay?.classList.remove('playing');
@@ -206,15 +202,30 @@ const images = await Promise.all(
       const controller = new AbortController();
       this.connectionController = controller;
 
+      const allSlides = [...this.querySelectorAll<HTMLElement>('[data-photo-slide]')];
+      const images = [...this.querySelectorAll<HTMLImageElement>('[data-slide-img]')];
+
+      this.slides = allSlides;
+      this.btnPlay = this.querySelector('[data-action="play"]');
+      this.btnPrev = this.querySelector('[data-action="prev"]');
+      this.btnNext = this.querySelector('[data-action="next"]');
       this.photoView = this.querySelector<HTMLElement>('[data-photo-view]');
+
       let isVisible = false;
       let imagesLoaded = false;
+
       const maybeStartPlayback = () => {
-        if (!isVisible || !imagesLoaded || !this.isConnected || this.connectionController !== controller) return;
+        if (
+          !isVisible ||
+          !imagesLoaded ||
+          !this.isConnected ||
+          this.connectionController !== controller
+        ) return;
         this.visibilityObserver?.disconnect();
         this.visibilityObserver = null;
         this.startPlayback();
       };
+
       this.visibilityObserver = new IntersectionObserver(entries => {
         if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;
         isVisible = true;
@@ -222,14 +233,7 @@ const images = await Promise.all(
       }, { threshold: 0.5 });
       if (this.photoView) this.visibilityObserver.observe(this.photoView);
 
-      const allSlides = [...this.querySelectorAll<HTMLElement>('[data-photo-slide]')];
-      this.slides = allSlides;
-      this.btnPlay = this.querySelector('[data-action="play"]');
-      this.btnPrev = this.querySelector('[data-action="prev"]');
-      this.btnNext = this.querySelector('[data-action="next"]');
-      const images = [...this.querySelectorAll<HTMLImageElement>('[data-slide-img]')];
-
-      void this.loadSlides(images, allSlides, controller, () => {
+      this.loadSlides(images, allSlides, controller, () => {
         imagesLoaded = true;
         maybeStartPlayback();
       });
@@ -239,6 +243,7 @@ const images = await Promise.all(
           this.stopPlayback();
           return;
         }
+        this.nextSlide();
         this.startPlayback();
       }, { signal: controller.signal });
 
