@@ -1,7 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 
-const { src, fullWidth = 1600, size = 'tall' } = Astro.props;
+const { src, fullWidth = 1600, size } = Astro.props;
 const thumbSizes = size === 'wide' || size === 'large' ?
   '(max-width: 31.999rem) calc(100vw - 32px), (max-width: 63.999rem) calc(50vw - 20px), calc(33.3333vw - 16px)'
   :
