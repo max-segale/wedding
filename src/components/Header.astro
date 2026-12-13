@@ -1,14 +1,14 @@
 ---
 import Navigation from '@/components/Navigation.astro';
 
-const { showNav } = Astro.props;
+const { showNav, navSections } = Astro.props;
 ---
 
 <header>
   <div class="container">
     <a href="/#">Alex ♡ Max</a>
     {showNav &&
-      <Navigation isMain />
+      <Navigation {navSections} isMain />
     }
   </div>
 </header>

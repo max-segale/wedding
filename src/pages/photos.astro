@@ -5,6 +5,7 @@ import PhotoGallery from '@/components/PhotoGallery.astro';
 import PhotoSlides from '@/components/PhotoSlides.astro';
 import PhotoDialog from '@/components/PhotoDialog.astro';
 import { photoCollections } from '@/data/photos';
+import { thankYouMsg } from '@/data/text';
 
 const gallerySections = [
   {
@@ -38,9 +39,13 @@ const gallerySections = [
     photoImports: photoCollections.afterParty,
   },
 ];
+const navSections = {...gallerySections, ...{ id: 'photo-booth', title: 'Photo Booth' }};
 ---
 
-<MainLayout>
+<MainLayout title="Photos" {navSections}>
+  <Section title="Wedding Photos" primary>
+    <p>{thankYouMsg}</p>
+  </Section>
   {
     gallerySections.map(({ id, title, photoImports }) => (
       <Section {id} {title} class="wide">

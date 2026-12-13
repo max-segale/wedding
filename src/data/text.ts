@@ -1,0 +1,1 @@
+export const thankYouMsg = `Thank you to everyone who celebrted our wedding with us. It wouldn't have neen nearly as fun if we weren't able to share that special day with everyone we love. We added a photo gallery for anyone who would like to look back on the lovely time we had that day.`;
