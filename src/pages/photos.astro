@@ -7,54 +7,62 @@ import PhotoDialog from '@/components/PhotoDialog.astro';
 import { photoCollections } from '@/data/photos';
 import { thankYouMsg } from '@/data/text';
 
-const gallerySections = [
+const photoSections = [
   {
     id: 'getting-ready',
     title: 'Getting Ready',
     photoImports: photoCollections.gettingReady,
+    content: PhotoGallery,
   },
   {
     id: 'first-look',
     title: 'First Look',
     photoImports: photoCollections.firstLook,
+    content: PhotoGallery,
   },
   {
     id: 'ceremony',
     title: 'Ceremony',
     photoImports: photoCollections.ceremony,
+    content: PhotoGallery,
   },
   {
     id: 'cocktail-hour',
     title: 'Cocktail Hour',
     photoImports: photoCollections.cocktailHour,
+    content: PhotoGallery,
   },
   {
     id: 'reception',
     title: 'Reception',
     photoImports: photoCollections.reception,
+    content: PhotoGallery,
   },
   {
     id: 'after-party',
     title: 'After Party',
     photoImports: photoCollections.afterParty,
+    content: PhotoGallery,
   },
+  {
+    id: 'photo-booth',
+    title: 'Photo Booth',
+    photoImports: photoCollections.booth,
+    content: PhotoSlides,
+  }
 ];
-const navSections = {...gallerySections, ...{ id: 'photo-booth', title: 'Photo Booth' }};
 ---
 
-<MainLayout title="Photos" {navSections}>
+<MainLayout title="Photos" navSections={photoSections}>
   <Section title="Wedding Photos" primary>
     <p>{thankYouMsg}</p>
   </Section>
   {
-    gallerySections.map(({ id, title, photoImports }) => (
+    photoSections.map(({ id, title, photoImports, content: Component }) => (
       <Section {id} {title} class="wide">
-        <PhotoGallery {photoImports} />
+        <Component {photoImports} />
       </Section>
     ))
   }
-  <Section id="photo-booth" title="Photo Booth" class="wide">
-    <PhotoSlides photoImports={photoCollections.booth} />
-  </Section>
 </MainLayout>
 <PhotoDialog />
