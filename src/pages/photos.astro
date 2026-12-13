@@ -56,6 +56,7 @@ const photoSections = [
 <MainLayout title="Photos" navSections={photoSections}>
   <Section title="Wedding Photos" primary>
     <p>{thankYouMsg}</p>
+    <p>Click the photos in the gallery to view them full screen. You can also play them as a slide show.</p>
   </Section>
   {
     photoSections.map(({ id, title, photoImports, content: Component }) => (

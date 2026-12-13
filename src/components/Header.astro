@@ -8,7 +8,7 @@ const { showNav, navSections } = Astro.props;
   <div class="container">
     <a href="/#">Alex ♡ Max</a>
     {showNav &&
-      <Navigation {navSections} isMain />
+      <Navigation {navSections} />
     }
   </div>
 </header>
@@ -16,7 +16,7 @@ const { showNav, navSections } = Astro.props;
 <style>
   header {
     position: fixed;
-    z-index: 2;
+    z-index: 3;
     left: 0;
     top: 0;
     width: 100%;

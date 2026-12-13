@@ -3,7 +3,7 @@ const { class: className, id, title, primary } = Astro.props;
 const Heading = primary ? 'h1' : 'h2';
 ---
 
-<section {id} class={className}>
+<section {id} class={className} data-section>
   <div class="container">
     {title &&
       <Heading class="title">{title}</Heading>
@@ -59,7 +59,7 @@ const Heading = primary ? 'h1' : 'h2';
     width: 100%;
     max-width: var(--containerWidth);
     margin: 0 auto;
-    padding: 2rem 0;
+    padding: 2rem 0 0;
   }
 
   .title {
@@ -95,12 +95,12 @@ const Heading = primary ? 'h1' : 'h2';
 </style>
 
 <script>
-  const sections = document.querySelectorAll('section');
-  const navLinks = [...document.querySelectorAll('nav.header a')] as HTMLAnchorElement[];
-  const sectionLinks = new Map();
+  const sections = document.querySelectorAll('[data-section]');
+  const sectionLinks = [...document.querySelectorAll('[data-section-link]')] as HTMLAnchorElement[];
+  const linkMap = new Map();
 
   const findNavLink = (sectionId: string) => {
-    for (const link of navLinks) {
+    for (const link of sectionLinks) {
       if (link.href.includes(sectionId)) {
         return link;
       }
@@ -108,7 +108,7 @@ const Heading = primary ? 'h1' : 'h2';
   };
 
   const showActiveSection = (section: Element, isActive: boolean) => {
-    const navLink = sectionLinks.get(section.id);
+    const navLink = linkMap.get(section.id);
     section.classList.toggle('active', isActive);
     navLink?.classList.toggle('active', isActive);
   };
@@ -128,7 +128,7 @@ const Heading = primary ? 'h1' : 'h2';
 
   sections.forEach(section => {
     const navLink = findNavLink(section.id);
-    sectionLinks.set(section.id, navLink);
+    linkMap.set(section.id, navLink);
     observer.observe(section);
   });
 </script>
