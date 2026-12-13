@@ -1,16 +1,16 @@
 ---
 import Button from '@/components/Button.astro';
-import { navItems, type NavItem } from '@/data/navigation';
+import { navItems, type NavItem, type NavSection } from '@/data/navigation';
 
 const { navSections } = Astro.props;
 const navId =  'main-nav';
 const pathname = Astro.url.pathname;
-const sectionLinks = navSections?.map(({ id, title, }: any) => {
-  return {
+const sectionLinks = navSections?.map(({ id, title }: NavSection) => (
+  {
+    name: title,
     link: `${pathname}#${id}`,
-    title,
-  };
-});
+  }
+));
 ---
 
 <nav
@@ -38,14 +38,14 @@ const sectionLinks = navSections?.map(({ id, title, }: any) => {
           </a>
           {sectionLinks &&
             <ul class="section-list">
-              {sectionLinks.map(({ link, title }: any) => (
+              {sectionLinks.map(({ name, link }: NavItem) => (
                 <li>
                   <a
                     class="section-link"
                     href={link}
                     data-section-link
                   >
-                    {title}
+                    {name}
                   </a>
                 </li>
               ))}

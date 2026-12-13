@@ -6,6 +6,11 @@ export interface NavItem {
   external?: boolean;
 }
 
+export interface NavSection {
+  id: string;
+  title: string;
+}
+
 export const navItems: NavItem[] = eventOver ? [
   {
     name: 'Photos',
