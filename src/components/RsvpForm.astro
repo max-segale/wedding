@@ -66,8 +66,7 @@ import Button from '@/components/Button.astro';
       const inputItems = form.elements.namedItem(name);
       if (!inputItems) return;
       const errorInput = index > -1 && inputItems instanceof RadioNodeList ?
-        inputItems[index]
-        :
+        inputItems[index] :
         inputItems;
       if (errorInput instanceof HTMLInputElement) {
         errorInput.setCustomValidity?.(message);

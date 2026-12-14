@@ -60,11 +60,11 @@ const photoSections = [
       {
         photoSections.map(({ id, title }, index) => (
           <>
-            {index === 0
-              ? ' '
-              : index === photoSections.length - 1
-                ? ', and '
-                : ', '
+            {index === 0 ?
+              ' ' :
+              index === photoSections.length - 1 ?
+                ', and ' :
+                ', '
             }
             <a href={`#${id}`}>{title}</a>
           </>

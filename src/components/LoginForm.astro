@@ -7,8 +7,8 @@ import Button from '@/components/Button.astro';
 const url = new URL(Astro.request.url);
 const actionResult = Astro.getActionResult(actions.login);
 const next = actionResult?.data?.next ?? url.searchParams.get('next') ?? '/';
-const showError = actionResult?.data?.authenticated === false
-  || Boolean(actionResult?.error);
+const showError = actionResult?.data?.authenticated === false ||
+  Boolean(actionResult?.error);
 const errorMsg = `Wrong password. Please try again.`;
 ---
 

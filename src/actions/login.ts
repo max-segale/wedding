@@ -9,12 +9,12 @@ const safeReturnTo = (value: string | undefined) => {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return '/';
   try {
     const url = new URL(value, 'https://wedding.invalid');
-    return url.origin === 'https://wedding.invalid'
-      && !url.pathname.startsWith('/__auth/')
-      && url.pathname !== '/login'
-      && url.pathname !== '/login/'
-      ? `${url.pathname}${url.search}${url.hash}`
-      : '/';
+    return url.origin === 'https://wedding.invalid' &&
+      !url.pathname.startsWith('/__auth/') &&
+      url.pathname !== '/login' &&
+      url.pathname !== '/login/' ?
+        `${url.pathname}${url.search}${url.hash}` :
+        '/';
   } catch {
     return '/';
   }
