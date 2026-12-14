@@ -3,7 +3,7 @@ import { defineMiddleware } from 'astro:middleware';
 import { verifySession } from '@/lib/session';
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { url, cookies, redirect } = context;
+  const { url, cookies, redirect, request } = context;
 
   if (!import.meta.env.DEV) {
     const token = cookies.get('auth_token')?.value;
@@ -22,6 +22,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const response = await next();
+  const acceptsHtml = request.headers.get('accept')?.toLowerCase().includes('text/html');
+
+  if (response.status === 404 && acceptsHtml) {
+    return redirect('/');
+  }
 
   try {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow, noimageindex');
