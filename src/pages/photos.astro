@@ -56,6 +56,21 @@ const photoSections = [
 <MainLayout title="Photos" navSections={photoSections}>
   <Section title="Wedding Photos" primary>
     <p>{thankYouMsg}</p>
+    <p>The gallery sections include:
+      {
+        photoSections.map(({ id, title }, index) => (
+          <>
+            {index === 0
+              ? ' '
+              : index === photoSections.length - 1
+                ? ', and '
+                : ', '
+            }
+            <a href={`#${id}`}>{title}</a>
+          </>
+        ))
+      }
+    </p>
     <p>Click the photos in the gallery to view them full screen. You can also play them as a slide show.</p>
   </Section>
   {
