@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import Section from '@/components/Section.astro';
 import Button from '@/components/Button.astro';
 import PhotoSlides from '@/components/PhotoSlides.astro';
@@ -13,9 +13,12 @@ import { thankYouMsg } from '@/data/text';
   <div class="btn-link">
     <Button class="large" href="/photos">View Photos</Button>
   </div>
-  <div class="photo">
-    <Image class="image" src={groupPhoto} alt="Group" />
-  </div>
+  <Picture
+    class="image"
+    src={groupPhoto}
+    alt="Group"
+    pictureAttributes={{ class: 'photo' }}
+  />
   <PhotoSlides photoImports={photoCollections.booth} />
 </Section>
 
@@ -28,12 +31,10 @@ import { thankYouMsg } from '@/data/text';
 
   .photo {
     margin: 1rem 0 2rem;
-    width: 100%;
+  }
 
-    img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
+  .image {
+    width: 100%;
+    height: auto;
   }
 </style>

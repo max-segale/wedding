@@ -1,5 +1,5 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 
 const { src, fullWidth = 1600, size } = Astro.props;
 const thumbSizes = size === 'wide' || size === 'large' ?
@@ -22,25 +22,27 @@ const fullImage = await getImage({
   aria-label="View photo"
   data-photo-dialog-item
 >
-  <Image
+  <Picture
     class="thumb"
     {src}
     alt=""
     widths={[408, 728, 816, 870]}
     sizes={thumbSizes}
     fetchpriority="low"
+    pictureAttributes={{ class: 'photo' }}
   />
 </a>
 
 <style>
   a,
+  .photo,
   .thumb {
-    display: block;
     width: 100%;
     height: 100%;
   }
 
   a {
+    display: block;
     background: rgb(255 255 255 / .5);
     transition: transform .1s ease-out;
 
@@ -50,8 +52,6 @@ const fullImage = await getImage({
   }
 
   .thumb {
-    object-fit: cover;
-    object-position: center;
     pointer-events: none;
     user-select: none;
   }

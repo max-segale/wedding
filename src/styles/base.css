@@ -108,3 +108,13 @@ button {
 button {
   touch-action: manipulation;
 }
+
+picture,
+img {
+  display: block;
+}
+
+img {
+  object-fit: cover;
+  object-position: center;
+}
