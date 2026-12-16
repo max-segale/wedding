@@ -14,10 +14,10 @@ import { thankYouMsg } from '@/data/text';
     <Button class="large" href="/photos">View Photos</Button>
   </div>
   <Picture
+    pictureAttributes={{ class: 'photo' }}
     class="image"
     src={groupPhoto}
     alt="Group"
-    pictureAttributes={{ class: 'photo' }}
   />
   <PhotoSlides photoImports={photoCollections.booth} />
 </Section>
