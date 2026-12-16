@@ -71,7 +71,8 @@ const photoSections = [
         ))
       }
     </p>
-    <p>Click the photos in the gallery to view them full screen. You can also play them as a slide show.</p>
+    <p>Click the photos in the gallery to view them full screen. You can also play them as a <button class="link-btn" data-play-slides>slideshow</button>.
+    </p>
   </Section>
   {
     photoSections.map(({ id, title, photoImports, content: Component }) => (
@@ -82,3 +83,29 @@ const photoSections = [
   }
 </MainLayout>
 <PhotoDialog />
+
+<style>
+  .link-btn {
+    display: inline;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    color: inherit;
+  }
+</style>
+
+<script>
+  interface PhotoDialogElement extends HTMLElement {
+    playFromFirst(): void;
+  }
+
+  const photoDialog = document.querySelector<PhotoDialogElement>('photo-dialog');
+
+  const playBtns = document.querySelectorAll('[data-play-slides]');
+  playBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      photoDialog?.playFromFirst();
+    });
+  });
+</script>
