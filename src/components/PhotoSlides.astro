@@ -16,7 +16,7 @@ const images = await Promise.all(
 );
 ---
 
-<photo-slideshow>
+<photo-slides>
   <div class="photo-view" data-photo-view>
     <LoadingSpinner />
     {
@@ -45,10 +45,10 @@ const images = await Promise.all(
     <Button iconClass="prev" label="Previous photo" disabled data-action="prev" />
     <Button iconClass="next" label="Next photo" disabled data-action="next" />
   </div>
-</photo-slideshow>
+</photo-slides>
 
 <style>
-  photo-slideshow {
+  photo-slides {
     display: block;
     max-width: 48rem;
     margin: 0 auto;
@@ -105,21 +105,21 @@ const images = await Promise.all(
 </style>
 
 <script>
-  class PhotoSlideshow extends HTMLElement {
-    activeIndex: number = -1;
-    slideDuation: number = 500;
-    slideInterval: number | null = null;
-    slides: HTMLElement[] = [];
-    photoView: HTMLElement | null = null;
-    btnPlay: HTMLButtonElement | null = null;
-    btnPrev: HTMLButtonElement | null = null;
-    btnNext: HTMLButtonElement | null = null;
-    connectionController: AbortController | null = null;
-    transitionController: AbortController | null = null;
-    visibilityObserver: IntersectionObserver | null = null;
-    loggedImageFailures = new WeakSet<HTMLImageElement>();
+  class PhotoSlidesElement extends HTMLElement {
+    private activeIndex: number = -1;
+    private slideDuation: number = 500;
+    private slideInterval: number | null = null;
+    private slides: HTMLElement[] = [];
+    private photoView!: HTMLElement;
+    private btnPlay!: HTMLButtonElement;
+    private btnPrev!: HTMLButtonElement;
+    private btnNext!: HTMLButtonElement;
+    private connectionController: AbortController | null = null;
+    private transitionController: AbortController | null = null;
+    private visibilityObserver: IntersectionObserver | null = null;
+    private loggedImageFailures = new WeakSet<HTMLImageElement>();
 
-    showSlide = (index: number) => {
+    private showSlide = (index: number) => {
       const nextSlide = this.slides[index];
       const prevSlide = this.slides[this.activeIndex];
       if (index === this.activeIndex) return;
@@ -162,31 +162,31 @@ const images = await Promise.all(
       }, { once: true, signal: this.transitionController.signal });
     }
 
-    nextSlide = () => {
+    private nextSlide = () => {
       this.showSlide((this.activeIndex + 1) % this.slides.length);
     }
 
-    prevSlide = () => {
+    private prevSlide = () => {
       this.showSlide((this.activeIndex - 1 + this.slides.length) % this.slides.length);
     }
 
-    startPlayback = () => {
+    private startPlayback = () => {
       if (this.slideInterval) return;
-      this.photoView?.classList.add('is-ready');
+      this.photoView.classList.add('is-ready');
       this.slideInterval = window.setInterval(this.nextSlide, this.slideDuation);
-      this.btnPlay?.classList.add('playing');
-      this.btnPlay?.setAttribute('aria-label', 'Pause photos');
+      this.btnPlay.classList.add('playing');
+      this.btnPlay.setAttribute('aria-label', 'Pause photos');
     }
 
-    stopPlayback = () => {
+    private stopPlayback = () => {
       if (!this.slideInterval) return;
       window.clearInterval(this.slideInterval);
       this.slideInterval = null;
-      this.btnPlay?.classList.remove('playing');
-      this.btnPlay?.setAttribute('aria-label', 'Play photos');
+      this.btnPlay.classList.remove('playing');
+      this.btnPlay.setAttribute('aria-label', 'Play photos');
     }
 
-    loadSlides = async (
+    private loadSlides = async (
       images: HTMLImageElement[],
       allSlides: HTMLElement[],
       controller: AbortController,
@@ -232,9 +232,9 @@ const images = await Promise.all(
       }
       this.showSlide(0);
       onLoaded();
-      if (this.btnPlay) this.btnPlay.disabled = false;
-      if (this.btnPrev) this.btnPrev.disabled = false;
-      if (this.btnNext) this.btnNext.disabled = false;
+      this.btnPlay.disabled = false;
+      this.btnPrev.disabled = false;
+      this.btnNext.disabled = false;
     }
 
     connectedCallback() {
@@ -247,10 +247,10 @@ const images = await Promise.all(
       const images = [...this.querySelectorAll<HTMLImageElement>('[data-slide-img]')];
 
       this.slides = allSlides;
-      this.btnPlay = this.querySelector('[data-action="play"]');
-      this.btnPrev = this.querySelector('[data-action="prev"]');
-      this.btnNext = this.querySelector('[data-action="next"]');
-      this.photoView = this.querySelector<HTMLElement>('[data-photo-view]');
+      this.btnPlay = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+      this.btnPrev = this.querySelector<HTMLButtonElement>('[data-action="prev"]')!;
+      this.btnNext = this.querySelector<HTMLButtonElement>('[data-action="next"]')!;
+      this.photoView = this.querySelector<HTMLElement>('[data-photo-view]')!;
 
       let isVisible = false;
       let imagesLoaded = false;
@@ -272,14 +272,14 @@ const images = await Promise.all(
         isVisible = true;
         maybeStartPlayback();
       }, { threshold: 0.5 });
-      if (this.photoView) this.visibilityObserver.observe(this.photoView);
+      this.visibilityObserver.observe(this.photoView);
 
       this.loadSlides(images, allSlides, controller, () => {
         imagesLoaded = true;
         maybeStartPlayback();
       });
 
-      this.btnPlay?.addEventListener('click', () => {
+      this.btnPlay.addEventListener('click', () => {
         if (this.slideInterval) {
           this.stopPlayback();
           return;
@@ -288,12 +288,12 @@ const images = await Promise.all(
         this.startPlayback();
       }, { signal: controller.signal });
 
-      this.btnPrev?.addEventListener('click', () => {
+      this.btnPrev.addEventListener('click', () => {
         this.stopPlayback();
         this.prevSlide();
       }, { signal: controller.signal });
 
-      this.btnNext?.addEventListener('click', () => {
+      this.btnNext.addEventListener('click', () => {
         this.stopPlayback();
         this.nextSlide();
       }, { signal: controller.signal });
@@ -310,5 +310,5 @@ const images = await Promise.all(
     }
   }
 
-  customElements.define('photo-slideshow', PhotoSlideshow);
+  customElements.define('photo-slides', PhotoSlidesElement);
 </script>

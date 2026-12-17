@@ -135,41 +135,6 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
     private playbackInterval: number | null = null;
     private listeners?: AbortController;
 
-    connectedCallback() {
-      this.dialog = this.querySelector<HTMLDialogElement>('[data-photo-dialog]')!;
-      this.photoView = this.querySelector<HTMLElement>('[data-photo-view]')!;
-      this.photoSource = this.querySelector<HTMLSourceElement>('[data-photo-source]')!;
-      this.photoImg = this.querySelector<HTMLImageElement>('[data-photo-img]')!;
-      this.btnPlay = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
-      this.photoDialogItems = Array.from(
-        document.querySelectorAll<HTMLAnchorElement>('[data-photo-dialog-item]')
-      );
-      this.listeners = new AbortController();
-      const { signal } = this.listeners;
-
-      this.photoImg.addEventListener('load', () => {
-        this.photoView.classList.add('is-loaded');
-      }, { signal });
-      this.photoImg.addEventListener('error', this.nextItem, { signal });
-      this.querySelector<HTMLButtonElement>('[data-action="close"]')!
-        .addEventListener('click', this.closePhoto, { signal });
-      this.btnPlay.addEventListener('click', this.togglePlayback, { signal });
-      this.querySelector<HTMLButtonElement>('[data-action="next"]')!
-        .addEventListener('click', this.handleNextClick, { signal });
-      this.querySelector<HTMLButtonElement>('[data-action="prev"]')!
-        .addEventListener('click', this.handlePrevClick, { signal });
-      this.dialog.addEventListener('keydown', this.handleKeyDown, { signal });
-      this.dialog.addEventListener('close', this.stopPlayback, { signal });
-      this.dialog.addEventListener('click', this.handleDialogClick, { signal });
-      document.addEventListener('click', this.handleDocumentClick, { signal });
-    }
-
-    disconnectedCallback() {
-      this.stopPlayback();
-      this.listeners?.abort();
-      this.listeners = undefined;
-    }
-
     playFromFirst() {
       if (this.photoDialogItems.length === 0) return;
       this.stopPlayback();
@@ -273,6 +238,41 @@ import LoadingSpinner from '@/components/LoadingSpinner.astro';
       if (this.itemIndex === -1) return;
       this.selectPhoto();
     };
+
+    connectedCallback() {
+      this.dialog = this.querySelector<HTMLDialogElement>('[data-photo-dialog]')!;
+      this.photoView = this.querySelector<HTMLElement>('[data-photo-view]')!;
+      this.photoSource = this.querySelector<HTMLSourceElement>('[data-photo-source]')!;
+      this.photoImg = this.querySelector<HTMLImageElement>('[data-photo-img]')!;
+      this.btnPlay = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+      this.photoDialogItems = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>('[data-photo-dialog-item]')
+      );
+      this.listeners = new AbortController();
+      const { signal } = this.listeners;
+
+      this.photoImg.addEventListener('load', () => {
+        this.photoView.classList.add('is-loaded');
+      }, { signal });
+      this.photoImg.addEventListener('error', this.nextItem, { signal });
+      this.querySelector<HTMLButtonElement>('[data-action="close"]')!
+        .addEventListener('click', this.closePhoto, { signal });
+      this.btnPlay.addEventListener('click', this.togglePlayback, { signal });
+      this.querySelector<HTMLButtonElement>('[data-action="next"]')!
+        .addEventListener('click', this.handleNextClick, { signal });
+      this.querySelector<HTMLButtonElement>('[data-action="prev"]')!
+        .addEventListener('click', this.handlePrevClick, { signal });
+      this.dialog.addEventListener('keydown', this.handleKeyDown, { signal });
+      this.dialog.addEventListener('close', this.stopPlayback, { signal });
+      this.dialog.addEventListener('click', this.handleDialogClick, { signal });
+      document.addEventListener('click', this.handleDocumentClick, { signal });
+    }
+
+    disconnectedCallback() {
+      this.stopPlayback();
+      this.listeners?.abort();
+      this.listeners = undefined;
+    }
   }
 
   customElements.define('photo-dialog', PhotoDialogElement);
